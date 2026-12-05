@@ -1,0 +1,5 @@
+.env
+.env.txt
+node_modules
+*.dcm
+samples*

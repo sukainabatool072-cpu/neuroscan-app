@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="dashboard">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="/upload.html" class="nav-link">Upload</a>
+        <a href="/cases.html" class="nav-link">Cases</a>
+        <span id="userBadge" class="badge badge-neutral"></span>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Research Dashboard</h1>
+        <p>Overview of analyzed brain CT studies and clinician review progress.</p>
+      </div>
+      <a href="/upload.html" class="btn btn-primary">Upload New Study</a>
+    </div>
+
+    <div id="dashAlert" class="alert"></div>
+
+    <section class="grid-4 mb-16">
+      <div class="card">
+        <div class="stat-label">Total Cases</div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">High AI Research Priority</div>
+        <div id="statHigh" class="stat-value" style="color:var(--danger)">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Awaiting Review</div>
+        <div id="statAwaiting" class="stat-value" style="color:var(--warn)">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Reviewed</div>
+        <div id="statReviewed" class="stat-value" style="color:var(--ok)">0</div>
+      </div>
+    </section>
+
+    <section class="grid-2 mt-24">
+      <div class="card card-static">
+        <h3 class="mb-16">Cases by AI Research Priority</h3>
+        <div id="priorityChart" class="chart-box"></div>
+      </div>
+
+      <div class="card card-static">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3>Recent Cases</h3>
+          <a href="/cases.html" class="muted" style="font-size:0.86rem">View all</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Study Code</th>
+                <th>AI Research Priority</th>
+                <th>Status</th>
+                <th>Elapsed</th>
+              </tr>
+            </thead>
+            <tbody id="recentCasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

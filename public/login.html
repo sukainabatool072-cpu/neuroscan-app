@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="login">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link">Overview</a>
+        <a href="/login.html" class="nav-link active">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-wrap card card-static">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-mode="login">Login</button>
+        <button type="button" class="tab-btn" data-mode="signup">Sign Up</button>
+      </div>
+
+      <div id="authAlert" class="alert"></div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" class="input" type="email" placeholder="researcher@hospital.org" required />
+        </div>
+        <div class="field">
+          <label for="userId">User ID</label>
+          <input id="userId" class="input" type="text" placeholder="DR-1042" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" class="input" type="password" minlength="6" placeholder="••••••••" required />
+        </div>
+        <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

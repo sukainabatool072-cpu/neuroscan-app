@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cases — NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="cases">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/upload.html" class="nav-link">Upload</a>
+        <a href="/cases.html" class="nav-link active">Cases</a>
+        <span id="userBadge" class="badge badge-neutral"></span>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Study Worklist</h1>
+        <p>All analyzed brain CT studies with live time since upload.</p>
+      </div>
+      <a href="/upload.html" class="btn btn-primary">Upload Study</a>
+    </div>
+
+    <div id="casesAlert" class="alert"></div>
+
+    <div class="card card-static">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Study Code</th>
+              <th>AI Research Priority</th>
+              <th>Review Status</th>
+              <th>Time Since Upload</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="casesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

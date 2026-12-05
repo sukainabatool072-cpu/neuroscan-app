@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Viewer — NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="viewer">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/upload.html" class="nav-link">Upload</a>
+        <a href="/cases.html" class="nav-link active">Cases</a>
+        <span id="userBadge" class="badge badge-neutral"></span>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1 id="studyTitle">Study Viewer</h1>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
+          <span class="muted" style="font-size:0.86rem">AI research priority:</span>
+          <span id="prioritySlot"></span>
+          <span id="topSliceBadge" class="badge badge-neutral"></span>
+        </div>
+      </div>
+      <a href="/cases.html" class="btn btn-secondary">Back to Cases</a>
+    </div>
+
+    <div id="viewerAlert" class="alert"></div>
+
+    <div class="viewer-grid">
+      <!-- Left: CT Slice + Heatmap Overlay -->
+      <section class="card card-static">
+        <div class="ct-frame">
+          <img id="origImg" alt="Original CT slice" />
+          <img id="heatImg" alt="AI explanation heatmap" />
+        </div>
+
+        <div class="ct-controls">
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" data-view="original">Original</button>
+            <button type="button" class="toggle-btn active" data-view="heatmap">Heatmap</button>
+          </div>
+          <label class="slider-wrap">
+            <span>Opacity</span>
+            <input id="opacitySlider" type="range" min="0" max="100" value="65" />
+            <span id="opacityVal">65%</span>
+          </label>
+        </div>
+
+        <div class="heatmap-legend">
+          <div class="heatmap-legend-bar"></div>
+          <div class="heatmap-legend-labels">
+            <span>Low relevance</span>
+            <span>High relevance</span>
+          </div>
+          <p class="heatmap-caption">Explanation only, not a lesion outline.</p>
+        </div>
+      </section>
+
+      <!-- Right: Probabilities, Per-slice Chart, Disagreement, Review Form -->
+      <section style="display:flex;flex-direction:column;gap:24px">
+        <div class="card card-static">
+          <h3 class="mb-16">Exam Probabilities</h3>
+          <div id="probBars" class="prob-list"></div>
+        </div>
+
+        <div class="card card-static">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
+            <h3>Per-Slice "Any" Probability</h3>
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem">
+              <span class="muted">Slice disagreement:</span>
+              <span id="disagreementVal"></span>
+            </div>
+          </div>
+          <div id="sliceChart" class="chart-box"></div>
+        </div>
+
+        <div class="card card-static">
+          <h3 class="mb-16">Clinician Review</h3>
+          <form id="reviewForm">
+            <div class="status-options">
+              <label class="status-pill">
+                <input type="radio" name="reviewStatus" value="Agree" />
+                <span>Agree</span>
+              </label>
+              <label class="status-pill">
+                <input type="radio" name="reviewStatus" value="Disagree" />
+                <span>Disagree</span>
+              </label>
+              <label class="status-pill">
+                <input type="radio" name="reviewStatus" value="Needs more review" />
+                <span>Needs more review</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="reviewerNotes">Reviewer Notes</label>
+              <textarea id="reviewerNotes" class="textarea" placeholder="Enter clinical observations or follow-up notes..."></textarea>
+            </div>
+            <button id="saveReviewBtn" type="submit" class="btn btn-primary">Save Review</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

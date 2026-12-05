@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroScan AI — Brain CT Research Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="landing">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link active">Overview</a>
+        <a href="/login.html" class="btn btn-primary">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Neuroimaging Research Platform</span>
+        <h1>Structured AI triage for brain CT research studies.</h1>
+        <p>Upload multi-slice PNG or DICOM head CT series, inspect subtype probability estimates and visual explanations, and record clinician review decisions in one clinical workspace.</p>
+        <div class="hero-actions">
+          <a href="/login.html" class="btn btn-primary">Login to Workspace</a>
+          <a href="#features" class="btn btn-secondary">Explore Capabilities</a>
+        </div>
+      </div>
+
+      <div class="card card-static scan-stage" aria-hidden="true">
+        <svg class="scan-svg" viewBox="0 0 320 320" fill="none">
+          <circle cx="160" cy="160" r="134" stroke="rgba(232,238,249,0.08)" stroke-width="1.5" />
+          <g class="scan-ring">
+            <circle cx="160" cy="160" r="118" stroke="rgba(236,72,153,0.35)" stroke-width="1.5" stroke-dasharray="10 10" />
+          </g>
+          <path d="M160 66 C112 66 86 106 86 158 C86 212 114 252 160 252 C206 252 234 212 234 158 C234 106 208 66 160 66 Z" stroke="#8FA0BF" stroke-width="2" fill="rgba(23,35,59,0.75)" />
+          <path d="M160 74 L160 244" stroke="rgba(143,160,191,0.35)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <path d="M126 112 C110 132 110 184 128 206" stroke="rgba(232,238,249,0.22)" stroke-width="2" stroke-linecap="round" />
+          <path d="M194 112 C210 132 210 184 192 206" stroke="rgba(232,238,249,0.22)" stroke-width="2" stroke-linecap="round" />
+          <g class="scan-pulse">
+            <circle cx="192" cy="144" r="18" fill="rgba(236,72,153,0.24)" stroke="#EC4899" stroke-width="1.5" />
+            <circle cx="192" cy="144" r="6" fill="#F9A8D4" />
+          </g>
+          <g class="scan-beam">
+            <line x1="72" y1="160" x2="248" y2="160" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="72" y="150" width="176" height="20" fill="rgba(236,72,153,0.12)" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section id="features" class="grid-3">
+      <div class="card">
+        <span class="eyebrow">Multi-Slice Ingestion</span>
+        <h3 style="margin-bottom:10px">PNG &amp; DICOM Series</h3>
+        <p class="muted">Drag and drop up to 30 axial CT slices per study with automated forwarding to the inference service.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">AI Research Priority</span>
+        <h3 style="margin-bottom:10px">Subtype Probabilities</h3>
+        <p class="muted">Inspect exam-level probabilities across six hemorrhage categories alongside per-slice disagreement signals.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Clinician Review</span>
+        <h3 style="margin-bottom:10px">Heatmap &amp; Audit Trail</h3>
+        <p class="muted">Blend explanation heatmaps over original CT slices and record Agree, Disagree, or Needs more review notes.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

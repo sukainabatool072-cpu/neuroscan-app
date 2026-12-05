@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Study — NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="upload">
+  <div class="safety-banner">
+    <strong>Notice:</strong> Research prototype. Not for medical diagnosis. AI output is an estimate and must be reviewed by a qualified clinician.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand">
+        <img src="/logo.png" alt="NeuroScan AI" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-text" style="display:none"><span class="brand-dot"></span>NeuroScan AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/upload.html" class="nav-link active">Upload</a>
+        <a href="/cases.html" class="nav-link">Cases</a>
+        <span id="userBadge" class="badge badge-neutral"></span>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:780px">
+    <div class="page-head">
+      <div>
+        <h1>Upload Brain CT Study</h1>
+        <p>Submit up to 30 PNG or DICOM (.dcm) slices for AI research analysis.</p>
+      </div>
+    </div>
+
+    <div class="card card-static">
+      <div id="uploadAlert" class="alert"></div>
+
+      <form id="uploadForm">
+        <div class="field">
+          <label for="studyCode">Study Code</label>
+          <input id="studyCode" class="input" type="text" placeholder="e.g. CT-2026-0041" required />
+        </div>
+
+        <div class="field">
+          <label>CT Slices (PNG or DICOM .dcm, max 30 files)</label>
+          <div id="dropzone" class="dropzone">
+            <p style="font-weight:600;margin-bottom:6px">Drag &amp; drop slices here, or click to browse</p>
+            <p id="fileCount" class="muted" style="font-size:0.86rem">0 / 30 slices selected</p>
+            <input id="fileInput" type="file" accept=".png,.dcm,image/png,application/dicom" multiple hidden />
+          </div>
+          <div id="fileList" class="file-chips"></div>
+        </div>
+
+        <div class="field">
+          <div class="progress-track">
+            <div id="uploadProgress" class="progress-fill"></div>
+          </div>
+          <p id="progressLabel" class="muted mt-16" style="font-size:0.85rem"></p>
+        </div>
+
+        <button id="analyzeBtn" type="submit" class="btn btn-primary">Run AI Analysis</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
