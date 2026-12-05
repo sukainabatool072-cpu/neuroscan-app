@@ -493,6 +493,6 @@ tbody tr:hover { background: rgba(23, 35, 59, 0.65); }
 /* my edits */
 html { background: #0B1220; }
 body { background: transparent !important; }
-h1 { font-size: clamp(2.8rem, 6vw, 5rem) !important; line-height: 1.05 !important; }
-header .logo, header .brand, .brand, .logo, .brand-name, .logo-text { font-size: 2rem !important; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.5rem) !important; line-height: 1.05 !important; }
+header .logo, header .brand, .brand, .logo, .brand-name, .logo-text { font-size: 3rem !important; }
 header img, .brand img, .logo img { height: 56px !important; }
