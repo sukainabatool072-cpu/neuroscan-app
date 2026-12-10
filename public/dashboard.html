@@ -39,31 +39,29 @@
       <a href="/upload.html" class="btn btn-primary">Upload New Study</a>
     </div>
 
-    <div id="dashAlert" class="alert"></div>
-
     <section class="grid-4 mb-16">
       <div class="card">
         <div class="stat-label">Total Cases</div>
-        <div id="statTotal" class="stat-value">0</div>
+        <div id="statTotal" class="stat-value"><span class="skeleton skeleton-stat"></span></div>
       </div>
       <div class="card">
         <div class="stat-label">High AI Research Priority</div>
-        <div id="statHigh" class="stat-value" style="color:var(--danger)">0</div>
+        <div id="statHigh" class="stat-value" style="color:var(--danger)"><span class="skeleton skeleton-stat"></span></div>
       </div>
       <div class="card">
         <div class="stat-label">Awaiting Review</div>
-        <div id="statAwaiting" class="stat-value" style="color:var(--warn)">0</div>
+        <div id="statAwaiting" class="stat-value" style="color:var(--warn)"><span class="skeleton skeleton-stat"></span></div>
       </div>
       <div class="card">
         <div class="stat-label">Reviewed</div>
-        <div id="statReviewed" class="stat-value" style="color:var(--ok)">0</div>
+        <div id="statReviewed" class="stat-value" style="color:var(--ok)"><span class="skeleton skeleton-stat"></span></div>
       </div>
     </section>
 
     <section class="grid-2 mt-24">
       <div class="card card-static">
         <h3 class="mb-16">Cases by AI Research Priority</h3>
-        <div id="priorityChart" class="chart-box"></div>
+        <div id="priorityChart" class="chart-box"><div class="skeleton skeleton-box" style="height:190px"></div></div>
       </div>
 
       <div class="card card-static">
@@ -81,7 +79,11 @@
                 <th>Elapsed</th>
               </tr>
             </thead>
-            <tbody id="recentCasesBody"></tbody>
+            <tbody id="recentCasesBody">
+              <tr><td><span class="skeleton skeleton-line" style="width:90px"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-line" style="width:60px"></span></td></tr>
+              <tr><td><span class="skeleton skeleton-line" style="width:90px"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-line" style="width:60px"></span></td></tr>
+              <tr><td><span class="skeleton skeleton-line" style="width:90px"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-pill"></span></td><td><span class="skeleton skeleton-line" style="width:60px"></span></td></tr>
+            </tbody>
           </table>
         </div>
       </div>

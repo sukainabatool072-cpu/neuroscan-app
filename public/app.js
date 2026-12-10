@@ -50,11 +50,62 @@ function startLiveTimers() {
   setInterval(update, 1000);
 }
 
-function showAlert(id, msg, type = 'error') {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = msg;
-  el.className = `alert show ${type === 'ok' ? 'alert-ok' : 'alert-error'}`;
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function showToast(msg, type = 'info') {
+  let box = document.getElementById('toastContainer');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'toastContainer';
+    box.className = 'toast-container';
+    box.setAttribute('aria-live', 'polite');
+    document.body.appendChild(box);
+  }
+  const toast = document.createElement('div');
+  const cls = type === 'ok' ? 'toast-ok' : type === 'error' ? 'toast-error' : '';
+  toast.className = `toast ${cls}`.trim();
+  toast.innerHTML = `<span class="toast-dot"></span><span class="toast-msg">${escapeHtml(msg)}</span><button type="button" class="toast-close" aria-label="Dismiss">&times;</button>`;
+  const dismiss = () => {
+    if (toast.dataset.closing) return;
+    toast.dataset.closing = '1';
+    if (prefersReducedMotion()) { toast.remove(); return; }
+    toast.classList.add('toast-leaving');
+    setTimeout(() => toast.remove(), 200);
+  };
+  toast.querySelector('.toast-close').addEventListener('click', dismiss);
+  box.appendChild(toast);
+  setTimeout(dismiss, 3800);
+}
+
+function showAlert(_id, msg, type = 'error') {
+  showToast(msg, type);
+}
+
+function navigateTo(url) {
+  if (prefersReducedMotion()) {
+    window.location.href = url;
+    return;
+  }
+  document.body.classList.add('page-leaving');
+  setTimeout(() => { window.location.href = url; }, 160);
+}
+
+function initPageTransitions() {
+  window.addEventListener('pageshow', () => document.body.classList.remove('page-leaving'));
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    const raw = link.getAttribute('href');
+    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+    if (prefersReducedMotion()) return;
+    e.preventDefault();
+    navigateTo(link.href);
+  });
 }
 
 async function initAuthGuard(requireSession) {
@@ -62,7 +113,7 @@ async function initAuthGuard(requireSession) {
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async () => {
       await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
-      window.location.href = '/login.html';
+      navigateTo('/login.html');
     });
   }
   if (!requireSession) return null;
@@ -89,7 +140,6 @@ function initLoginPage() {
       mode = btn.dataset.mode;
       tabs.forEach((t) => t.classList.toggle('active', t === btn));
       submitBtn.textContent = mode === 'login' ? 'Sign In' : 'Create Account';
-      document.getElementById('authAlert')?.classList.remove('show');
     });
   });
 
@@ -107,9 +157,10 @@ function initLoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      window.location.href = '/dashboard.html';
+      showToast(mode === 'login' ? 'Signed in.' : 'Account created.', 'ok');
+      navigateTo('/dashboard.html');
     } catch (err) {
-      showAlert('authAlert', err.message, 'error');
+      showToast(err.message, 'error');
     } finally {
       submitBtn.disabled = false;
     }
@@ -217,17 +268,58 @@ async function initUploadPage() {
     addFiles(e.dataTransfer.files);
   });
 
+  const overlay = document.getElementById('scanOverlay');
+  const previewImg = document.getElementById('scanPreviewImg');
+  const previewFallback = document.getElementById('scanPreviewFallback');
+  const statusText = document.getElementById('scanStatusText');
+  const scanStages = ['Preprocessing', 'Running model', 'Generating heatmap'];
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const studyCode = document.getElementById('studyCode').value.trim();
     if (!studyCode || !selectedFiles.length) {
-      showAlert('uploadAlert', 'Enter a study code and select at least one slice.', 'error');
+      showToast('Enter a study code and select at least one slice.', 'error');
       return;
     }
 
     submitBtn.disabled = true;
     progressBar.style.width = '20%';
     progressLabel.textContent = 'Uploading slices and running AI inference...';
+
+    let previewUrl = null;
+    const firstFile = selectedFiles[0];
+    if (overlay) {
+      if (firstFile && /\.png$/i.test(firstFile.name)) {
+        previewUrl = URL.createObjectURL(firstFile);
+        previewImg.onload = () => {
+          previewImg.style.display = 'block';
+          previewFallback.style.display = 'none';
+        };
+        previewImg.onerror = () => {
+          previewImg.style.display = 'none';
+          previewFallback.style.display = 'block';
+          previewFallback.textContent = firstFile.name;
+        };
+        previewImg.src = previewUrl;
+      } else {
+        previewImg.style.display = 'none';
+        previewFallback.style.display = 'block';
+        previewFallback.textContent = firstFile ? firstFile.name : 'CT Slice';
+      }
+      let stageIdx = 0;
+      statusText.textContent = scanStages[0];
+      overlay.classList.add('show');
+      overlay._stageTimer = setInterval(() => {
+        stageIdx = (stageIdx + 1) % scanStages.length;
+        statusText.textContent = scanStages[stageIdx];
+      }, 1500);
+    }
+
+    const cleanupOverlay = () => {
+      if (overlay?._stageTimer) clearInterval(overlay._stageTimer);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      overlay?.classList.remove('show');
+    };
 
     const timer = setInterval(() => {
       const cur = parseInt(progressBar.style.width, 10) || 20;
@@ -241,14 +333,18 @@ async function initUploadPage() {
 
       const data = await api('/api/analyze', { method: 'POST', body: fd });
       clearInterval(timer);
+      if (overlay?._stageTimer) clearInterval(overlay._stageTimer);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
       progressBar.style.width = '100%';
       progressLabel.textContent = 'Analysis complete. Opening viewer...';
-      window.location.href = `/viewer.html?id=${data.case.id}`;
+      showToast('Analysis complete.', 'ok');
+      navigateTo(`/viewer.html?id=${data.case.id}`);
     } catch (err) {
       clearInterval(timer);
+      cleanupOverlay();
       progressBar.style.width = '0%';
       progressLabel.textContent = '';
-      showAlert('uploadAlert', err.message, 'error');
+      showToast(err.message, 'error');
       submitBtn.disabled = false;
     }
   });
@@ -300,56 +396,89 @@ async function initViewerPage() {
 
     const origImg = document.getElementById('origImg');
     const heatImg = document.getElementById('heatImg');
+    const viewerLaser = document.getElementById('viewerLaser');
+    const frameSkeleton = document.getElementById('viewerFrameSkeleton');
     const toSrc = (b64) => !b64 ? '' : (b64.startsWith('data:') ? b64 : `data:image/png;base64,${b64}`);
     origImg.src = toSrc(c.original_png_base64);
     heatImg.src = toSrc(c.heatmap_png_base64);
+    frameSkeleton?.remove();
 
     const slider = document.getElementById('opacitySlider');
     const opacityVal = document.getElementById('opacityVal');
     let viewMode = 'heatmap';
+    let introDone = false;
 
     const updateOverlay = () => {
       const alpha = viewMode === 'original' ? 0 : Number(slider.value) / 100;
       heatImg.style.opacity = String(alpha);
       opacityVal.textContent = `${Math.round(alpha * 100)}%`;
     };
-    updateOverlay();
+
+    if (prefersReducedMotion() || !viewerLaser) {
+      introDone = true;
+      updateOverlay();
+    } else {
+      heatImg.style.opacity = '0';
+      opacityVal.textContent = `${slider.value}%`;
+      viewerLaser.classList.add('sweeping');
+      const finishSweep = () => {
+        if (introDone) return;
+        introDone = true;
+        viewerLaser.classList.remove('sweeping');
+        updateOverlay();
+      };
+      viewerLaser.addEventListener('animationend', finishSweep, { once: true });
+      setTimeout(finishSweep, 1250);
+    }
 
     document.querySelectorAll('.toggle-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        introDone = true;
+        viewerLaser?.classList.remove('sweeping');
         viewMode = btn.dataset.view;
         document.querySelectorAll('.toggle-btn').forEach((b) => b.classList.toggle('active', b === btn));
         updateOverlay();
       });
     });
     slider.addEventListener('input', () => {
+      introDone = true;
+      viewerLaser?.classList.remove('sweeping');
       viewMode = 'heatmap';
       document.querySelectorAll('.toggle-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === 'heatmap'));
       updateOverlay();
     });
 
-    // Animated probability bars
+    // Circular SVG ring gauges
     const probs = c.exam_probabilities || {};
     const probContainer = document.getElementById('probBars');
+    const r = 40;
+    const circ = +(2 * Math.PI * r).toFixed(2);
+    const reduced = prefersReducedMotion();
     probContainer.innerHTML = SUBTYPES.map((key) => {
       const pct = Math.max(0, Math.min(100, Math.round((Number(probs[key] ?? 0)) * 100)));
+      const color = pct >= 70 ? '#EF4444' : pct >= 40 ? '#FBBF24' : '#2DD4BF';
+      const targetOffset = +(circ * (1 - pct / 100)).toFixed(2);
+      const startOffset = reduced ? targetOffset : circ;
       return `
-        <div>
-          <div class="prob-row-head">
-            <span class="prob-name">${key}</span>
-            <span class="prob-val">${pct}%</span>
+        <div class="gauge-item ${pct >= 70 ? 'gauge-high' : ''}">
+          <div class="gauge-ring-wrap">
+            <svg class="gauge-svg" viewBox="0 0 100 100" role="img" aria-label="${key} ${pct}%">
+              <circle class="gauge-track" cx="50" cy="50" r="${r}" />
+              <circle class="gauge-arc" cx="50" cy="50" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${startOffset}" data-target="${targetOffset}" style="filter:drop-shadow(0 0 6px ${color}99)" />
+            </svg>
+            <span class="gauge-value">${pct}%</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" data-target="${pct}"></div>
-          </div>
+          <span class="gauge-label">${key}</span>
         </div>
       `;
     }).join('');
-    requestAnimationFrame(() => {
-      probContainer.querySelectorAll('.progress-fill').forEach((bar) => {
-        bar.style.width = `${bar.dataset.target}%`;
+    if (!reduced) {
+      requestAnimationFrame(() => {
+        probContainer.querySelectorAll('.gauge-arc').forEach((arc) => {
+          arc.style.strokeDashoffset = arc.dataset.target;
+        });
       });
-    });
+    }
 
     // Slice disagreement indicator
     const disEl = document.getElementById('disagreementVal');
@@ -497,10 +626,141 @@ function initNeuralBackground() {
   window.addEventListener('resize', resize);
 }
 
+/* Landing Page 3D Brain Particle Cloud */
+function initHeroBrain() {
+  const host = document.getElementById('brainHero');
+  if (!host || typeof THREE === 'undefined') return;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    return;
+  }
+  if (!renderer || !renderer.getContext()) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 0.15, 4.1);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  host.appendChild(renderer.domElement);
+
+  const count = 4000;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const cDeep = new THREE.Color(0xEC4899);
+  const cSoft = new THREE.Color(0xF9A8D4);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    const side = i < count / 2 ? -1 : 1;
+    const u = Math.random() * Math.PI * 2;
+    const v = Math.acos(2 * Math.random() - 1);
+    const sx = Math.sin(v) * Math.cos(u);
+    const sy = Math.cos(v);
+    const sz = Math.sin(v) * Math.sin(u);
+
+    const fold =
+      0.08 * Math.sin(sx * 9 + sy * 6) * Math.cos(sz * 8 - sy * 5) +
+      0.045 * Math.sin(sz * 13 + sx * 10);
+    const shell = 0.86 + Math.random() * 0.14 + fold;
+
+    let x = sx * 0.64 * shell;
+    if (side * x < 0) x *= 0.42;
+    x += side * 0.36;
+    const y = (sy * 0.86 + 0.07 * Math.cos(sz * 2.2)) * shell;
+    const z = sz * 1.16 * shell;
+
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
+
+    const t = Math.min(1, Math.max(0, 0.45 + fold * 4.2 + (Math.random() - 0.5) * 0.3));
+    tmp.copy(cDeep).lerp(cSoft, t);
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+
+  const sprite = document.createElement('canvas');
+  sprite.width = 64;
+  sprite.height = 64;
+  const sctx = sprite.getContext('2d');
+  const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.35, 'rgba(249,168,212,0.85)');
+  grad.addColorStop(1, 'rgba(236,72,153,0)');
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, 64, 64);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.068,
+    map: new THREE.CanvasTexture(sprite),
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.88,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const brain = new THREE.Points(geo, mat);
+  brain.rotation.x = 0.18;
+  brain.rotation.y = -0.35;
+  scene.add(brain);
+
+  const resize = () => {
+    const w = host.clientWidth || 360;
+    const h = host.clientHeight || 360;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    renderer.render(scene, camera);
+  };
+  resize();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(host);
+  else window.addEventListener('resize', resize);
+
+  if (prefersReducedMotion()) return;
+
+  let targetX = 0;
+  let targetY = 0;
+  window.addEventListener('pointermove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 0.35;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 0.25;
+  }, { passive: true });
+
+  let rafId = 0;
+  const tick = () => {
+    if (document.hidden) { rafId = 0; return; }
+    brain.rotation.y += 0.0028;
+    brain.rotation.x += (0.18 + targetY - brain.rotation.x) * 0.04;
+    brain.position.x += (targetX * 0.45 - brain.position.x) * 0.04;
+    renderer.render(scene, camera);
+    rafId = requestAnimationFrame(tick);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initNeuralBackground();
+  initPageTransitions();
   const page = document.body.dataset.page;
-  if (page === 'login') initLoginPage();
+  if (page === 'landing') initHeroBrain();
+  else if (page === 'login') initLoginPage();
   else if (page === 'dashboard') initDashboardPage();
   else if (page === 'upload') initUploadPage();
   else if (page === 'cases') initCasesPage();
@@ -511,6 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* animated neural network background */
 (function(){
   function start(){
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var c=document.createElement('canvas');
     c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;';
     document.body.appendChild(c);
@@ -524,16 +785,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function draw(){
       x.clearRect(0,0,w,h);
       for(var i=0;i<P.length;i++){
-        var p=P[i];p.x+=p.vx;p.y+=p.vy;
-        if(p.x<0||p.x>w)p.vx*=-1;
-        if(p.y<0||p.y>h)p.vy*=-1;
+        var p=P[i];
+        if(!reduced){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;}
         x.beginPath();x.arc(p.x,p.y,2,0,6.283);x.fillStyle='rgba(236,72,153,.8)';x.fill();
         for(var j=i+1;j<P.length;j++){
           var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
           if(d<130){x.strokeStyle='rgba(244,114,182,'+(1-d/130)*.35+')';x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();}
         }
       }
-      requestAnimationFrame(draw);
+      if(!reduced)requestAnimationFrame(draw);
     }
     draw();
   }

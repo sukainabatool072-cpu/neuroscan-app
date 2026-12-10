@@ -39,8 +39,6 @@
     </div>
 
     <div class="card card-static">
-      <div id="uploadAlert" class="alert"></div>
-
       <form id="uploadForm">
         <div class="field">
           <label for="studyCode">Study Code</label>
@@ -68,6 +66,18 @@
       </form>
     </div>
   </main>
+
+  <div id="scanOverlay" class="scan-overlay" role="status" aria-live="polite">
+    <div class="scan-overlay-card">
+      <div class="scan-preview-frame">
+        <img id="scanPreviewImg" alt="First selected CT slice" style="display:none" />
+        <span id="scanPreviewFallback" class="scan-preview-fallback">CT Slice Preview</span>
+        <div class="scan-laser" aria-hidden="true"></div>
+      </div>
+      <div id="scanStatusText" class="scan-status">Preprocessing</div>
+      <div class="scan-sub">Analyzing brain CT series...</div>
+    </div>
+  </div>
 
   <script src="/app.js"></script>
 </body>

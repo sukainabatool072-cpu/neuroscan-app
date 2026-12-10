@@ -33,24 +33,24 @@
   <main class="container">
     <div class="page-head">
       <div>
-        <h1 id="studyTitle">Study Viewer</h1>
+        <h1 id="studyTitle"><span class="skeleton skeleton-line" style="width:220px;height:28px"></span></h1>
         <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
           <span class="muted" style="font-size:0.86rem">AI research priority:</span>
-          <span id="prioritySlot"></span>
-          <span id="topSliceBadge" class="badge badge-neutral"></span>
+          <span id="prioritySlot"><span class="skeleton skeleton-pill"></span></span>
+          <span id="topSliceBadge" class="badge badge-neutral">Loading...</span>
         </div>
       </div>
       <a href="/cases.html" class="btn btn-secondary">Back to Cases</a>
     </div>
 
-    <div id="viewerAlert" class="alert"></div>
-
     <div class="viewer-grid">
       <!-- Left: CT Slice + Heatmap Overlay -->
       <section class="card card-static">
         <div class="ct-frame">
+          <div id="viewerFrameSkeleton" class="skeleton skeleton-box"></div>
           <img id="origImg" alt="Original CT slice" />
-          <img id="heatImg" alt="AI explanation heatmap" />
+          <img id="heatImg" alt="AI explanation heatmap" style="opacity:0" />
+          <div id="viewerLaser" class="viewer-laser" aria-hidden="true"></div>
         </div>
 
         <div class="ct-controls">
@@ -79,7 +79,14 @@
       <section style="display:flex;flex-direction:column;gap:24px">
         <div class="card card-static">
           <h3 class="mb-16">Exam Probabilities</h3>
-          <div id="probBars" class="prob-list"></div>
+          <div id="probBars" class="gauge-grid">
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+            <div class="gauge-item"><span class="skeleton skeleton-ring"></span><span class="skeleton skeleton-line" style="width:56px;margin-top:10px"></span></div>
+          </div>
         </div>
 
         <div class="card card-static">
@@ -87,10 +94,10 @@
             <h3>Per-Slice "Any" Probability</h3>
             <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem">
               <span class="muted">Slice disagreement:</span>
-              <span id="disagreementVal"></span>
+              <span id="disagreementVal"><span class="skeleton skeleton-pill"></span></span>
             </div>
           </div>
-          <div id="sliceChart" class="chart-box"></div>
+          <div id="sliceChart" class="chart-box"><div class="skeleton skeleton-box" style="height:110px"></div></div>
         </div>
 
         <div class="card card-static">
