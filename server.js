@@ -325,6 +325,80 @@ app.post('/api/analyze', requireAuth, upload.array('files', 30), async (req, res
   }
 });
 
+// Save in-browser inference result
+app.post('/api/analyze-result', requireAuth, async (req, res) => {
+  try {
+    const studyCode = String(req.body.study_code || '').trim();
+    const prediction = req.body.result;
+
+    if (!studyCode) {
+      return res.status(400).json({ error: 'Study code is required.' });
+    }
+    if (!prediction || typeof prediction !== 'object') {
+      return res.status(400).json({ error: 'Analysis result is required.' });
+    }
+
+    const examProbs = prediction.exam_probabilities || {};
+    const sliceAnyProbs = Array.isArray(prediction.slice_any_probabilities) ? prediction.slice_any_probabilities : [];
+    const sliceDisagreement = prediction.slice_disagreement != null ? String(prediction.slice_disagreement) : 'Low';
+    const topSliceIndex = Number.isInteger(prediction.top_slice_index) ? prediction.top_slice_index : 0;
+    const priority = computePriority(examProbs, prediction.slice_disagreement);
+    const originalPng = prediction.original_png_base64 || '';
+    const heatmapPng = prediction.heatmap_png_base64 || '';
+    const disclaimer = prediction.disclaimer || 'Research prototype. Not for medical diagnosis.';
+
+    let savedCase;
+    if (pool) {
+      const inserted = await pool.query(
+        `INSERT INTO cases (
+          user_id, study_code, exam_probabilities, slice_any_probabilities,
+          slice_disagreement, top_slice_index, priority, review_status,
+          reviewer_notes, original_png_base64, heatmap_png_base64, disclaimer
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+        RETURNING *`,
+        [
+          req.user.userId,
+          studyCode,
+          JSON.stringify(examProbs),
+          JSON.stringify(sliceAnyProbs),
+          sliceDisagreement,
+          topSliceIndex,
+          priority,
+          'Awaiting Review',
+          '',
+          originalPng,
+          heatmapPng,
+          disclaimer
+        ]
+      );
+      savedCase = inserted.rows[0];
+    } else {
+      savedCase = {
+        id: memCaseSeq++,
+        user_id: req.user.userId,
+        study_code: studyCode,
+        exam_probabilities: examProbs,
+        slice_any_probabilities: sliceAnyProbs,
+        slice_disagreement: sliceDisagreement,
+        top_slice_index: topSliceIndex,
+        priority,
+        review_status: 'Awaiting Review',
+        reviewer_notes: '',
+        original_png_base64: originalPng,
+        heatmap_png_base64: heatmapPng,
+        disclaimer,
+        created_at: new Date().toISOString()
+      };
+      memCases.unshift(savedCase);
+    }
+
+    return res.status(201).json({ case: savedCase });
+  } catch (err) {
+    console.error('Analyze-result error:', err);
+    return res.status(500).json({ error: 'Failed to save analysis result.' });
+  }
+});
+
 // Dashboard stats
 app.get('/api/dashboard', requireAuth, async (_req, res) => {
   try {

@@ -34,7 +34,7 @@
     <div class="page-head">
       <div>
         <h1>Upload Brain CT Study</h1>
-        <p>Submit up to 30 PNG or DICOM (.dcm) slices for AI research analysis.</p>
+        <p>Submit up to 10 PNG or JPG slices for AI research analysis.</p>
       </div>
     </div>
 
@@ -46,11 +46,11 @@
         </div>
 
         <div class="field">
-          <label>CT Slices (PNG or DICOM .dcm, max 30 files)</label>
+          <label>CT Slices (PNG or JPG, max 10 files)</label>
           <div id="dropzone" class="dropzone">
             <p style="font-weight:600;margin-bottom:6px">Drag &amp; drop slices here, or click to browse</p>
-            <p id="fileCount" class="muted" style="font-size:0.86rem">0 / 30 slices selected</p>
-            <input id="fileInput" type="file" accept=".png,.dcm,image/png,application/dicom" multiple hidden />
+            <p id="fileCount" class="muted" style="font-size:0.86rem">0 / 10 slices selected</p>
+            <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple hidden />
           </div>
           <div id="fileList" class="file-chips"></div>
         </div>
@@ -79,6 +79,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+  <script src="/inference.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

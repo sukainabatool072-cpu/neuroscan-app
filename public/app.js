@@ -243,18 +243,18 @@ async function initUploadPage() {
   let selectedFiles = [];
 
   const renderFiles = () => {
-    fileCount.textContent = `${selectedFiles.length} / 30 slices selected`;
+    fileCount.textContent = `${selectedFiles.length} / 10 slices selected`;
     fileList.innerHTML = selectedFiles
       .map((f) => `<span class="file-chip">${escapeHtml(f.name)}</span>`)
       .join('');
   };
 
   const addFiles = (files) => {
-    const valid = Array.from(files).filter((f) => /\.(png|dcm)$/i.test(f.name));
+    const valid = Array.from(files).filter((f) => /\.(png|jpe?g)$/i.test(f.name));
     if (valid.length !== files.length) {
-      showAlert('uploadAlert', 'Only PNG (.png) and DICOM (.dcm) files are accepted.', 'error');
+      showAlert('uploadAlert', 'Only PNG (.png) and JPG (.jpg, .jpeg) files are accepted.', 'error');
     }
-    selectedFiles = valid.slice(0, 30);
+    selectedFiles = valid.slice(0, 10);
     renderFiles();
   };
 
@@ -283,64 +283,71 @@ async function initUploadPage() {
     }
 
     submitBtn.disabled = true;
-    progressBar.style.width = '20%';
-    progressLabel.textContent = 'Uploading slices and running AI inference...';
+    progressBar.style.width = '5%';
+    progressLabel.textContent = 'Loading AI model (first visit only, about 90 MB)';
 
     let previewUrl = null;
     const firstFile = selectedFiles[0];
-    if (overlay) {
-      if (firstFile && /\.png$/i.test(firstFile.name)) {
-        previewUrl = URL.createObjectURL(firstFile);
-        previewImg.onload = () => {
-          previewImg.style.display = 'block';
-          previewFallback.style.display = 'none';
-        };
-        previewImg.onerror = () => {
-          previewImg.style.display = 'none';
-          previewFallback.style.display = 'block';
-          previewFallback.textContent = firstFile.name;
-        };
-        previewImg.src = previewUrl;
-      } else {
-        previewImg.style.display = 'none';
-        previewFallback.style.display = 'block';
-        previewFallback.textContent = firstFile ? firstFile.name : 'CT Slice';
-      }
-      let stageIdx = 0;
-      statusText.textContent = scanStages[0];
-      overlay.classList.add('show');
-      overlay._stageTimer = setInterval(() => {
-        stageIdx = (stageIdx + 1) % scanStages.length;
-        statusText.textContent = scanStages[stageIdx];
-      }, 1500);
-    }
 
     const cleanupOverlay = () => {
-      if (overlay?._stageTimer) clearInterval(overlay._stageTimer);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       overlay?.classList.remove('show');
     };
 
-    const timer = setInterval(() => {
-      const cur = parseInt(progressBar.style.width, 10) || 20;
-      if (cur < 88) progressBar.style.width = `${cur + 6}%`;
-    }, 800);
-
     try {
-      const fd = new FormData();
-      fd.append('studyCode', studyCode);
-      selectedFiles.forEach((f) => fd.append('files', f));
+      await window.loadModel((pct) => {
+        if (pct == null) {
+          progressBar.style.width = '45%';
+          progressLabel.textContent = 'Loading AI model (first visit only, about 90 MB)...';
+        } else {
+          progressBar.style.width = `${Math.max(5, Math.round(pct * 0.6))}%`;
+          progressLabel.textContent = `Loading AI model (first visit only, about 90 MB) — ${pct}%`;
+        }
+      });
 
-      const data = await api('/api/analyze', { method: 'POST', body: fd });
-      clearInterval(timer);
-      if (overlay?._stageTimer) clearInterval(overlay._stageTimer);
+      if (overlay) {
+        if (firstFile && /\.(png|jpe?g)$/i.test(firstFile.name)) {
+          previewUrl = URL.createObjectURL(firstFile);
+          previewImg.onload = () => {
+            previewImg.style.display = 'block';
+            previewFallback.style.display = 'none';
+          };
+          previewImg.onerror = () => {
+            previewImg.style.display = 'none';
+            previewFallback.style.display = 'block';
+            previewFallback.textContent = firstFile.name;
+          };
+          previewImg.src = previewUrl;
+        } else {
+          previewImg.style.display = 'none';
+          previewFallback.style.display = 'block';
+          previewFallback.textContent = firstFile ? firstFile.name : 'CT Slice';
+        }
+        statusText.textContent = scanStages[0];
+        overlay.classList.add('show');
+      }
+
+      progressBar.style.width = '70%';
+      progressLabel.textContent = 'Running in-browser AI inference...';
+      const result = await window.analyzeSlices(selectedFiles, (msg) => {
+        if (statusText) statusText.textContent = msg;
+        progressLabel.textContent = msg;
+      });
+
+      progressBar.style.width = '90%';
+      progressLabel.textContent = 'Saving study results...';
+      const data = await api('/api/analyze-result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ study_code: studyCode, result })
+      });
+
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       progressBar.style.width = '100%';
       progressLabel.textContent = 'Analysis complete. Opening viewer...';
       showToast('Analysis complete.', 'ok');
       navigateTo(`/viewer.html?id=${data.case.id}`);
     } catch (err) {
-      clearInterval(timer);
       cleanupOverlay();
       progressBar.style.width = '0%';
       progressLabel.textContent = '';
